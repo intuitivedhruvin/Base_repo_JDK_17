@@ -20,13 +20,14 @@ variable "min_instances" {
 }
 
 variable "max_instances" {
-  type    = number
-  default = 50
+  description = "max_instances * concurrency must exceed the 10k concurrent-user target"
+  type        = number
+  default     = 100
 }
 
 variable "concurrency" {
   type    = number
-  default = 80
+  default = 150
 }
 
 variable "cors_allowed_origins" {
@@ -60,10 +61,16 @@ variable "db_max_connections" {
 
 variable "db_pool_size" {
   type    = number
-  default = 15
+  default = 8
 }
 
 variable "deletion_protection" {
   type    = bool
   default = false
+}
+
+# ---- Monitoring ----
+variable "alert_email" {
+  description = "Where alert notifications go"
+  type        = string
 }

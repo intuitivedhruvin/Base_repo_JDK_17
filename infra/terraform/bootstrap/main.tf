@@ -98,8 +98,8 @@ resource "google_service_account_iam_member" "ci_acts_as_runtime" {
 
 # ---- Workload Identity Federation for GitHub Actions (no JSON keys) ----
 resource "google_iam_workload_identity_pool" "github" {
-  workload_identity_pool_id = "github"
-  display_name              = "GitHub Actions"
+  workload_identity_pool_id = "trebol-api-github"
+  display_name              = "Trebol API GitHub Actions"
   depends_on                = [google_project_service.apis]
 }
 
