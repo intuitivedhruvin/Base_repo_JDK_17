@@ -121,6 +121,8 @@ Cloud Monitoring watches it → email alert if something breaks
 | `gcloud run deploy` rejected `--quiet` | "unrecognized arguments" | After `--container`, flags apply to that container | Service flags go before `--container` (fixed in deploy.yml too) | Try commands by hand before trusting them in a pipeline |
 | k6 couldn't save results | "permission denied" on `/workspace` | The k6 image runs as a non-root user | Print results to the log instead | Containers often run as non-root, so check file permissions |
 | PR said "cannot be cleanly created" | Merge conflict on 432 files | Rewriting commit messages also changed an early commit's ID | `git rebase --onto` the original commit (content was identical) | Rewriting history changes commit IDs; be careful with shared commits |
+| PR #2 wouldn't merge; no CI runs started | "base branch policy prohibits the merge" | GitHub stopped delivering events for a while | Started CI manually and turned on auto-merge; when GitHub recovered it merged and deployed by itself. Bypassing protection was refused, correctly | Protection rules are there to be respected; fix the cause, don't go around it |
+| 10k-user test failed: P95 5 s, 1.8% errors | Cloud SQL CPU at 100% while Cloud Run used only 61 of 100 instances | Every request re-read the same catalog from a 2-CPU database | A 10 s per-instance cache for anonymous catalog reads: P95 9.6 ms, 0% errors, DB CPU 7% | Find the bottleneck with metrics before adding capacity; more app instances can't fix a saturated database |
 
 ## Languages used (no Java coding needed)
 
