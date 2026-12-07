@@ -2,6 +2,7 @@
 // Usage: k6 run -e BASE_URL=https://... -e TARGET_VUS=10000 loadtest/trebol.js
 import http from 'k6/http';
 import { check, sleep } from 'k6';
+import { textSummary } from 'https://jslib.k6.io/k6-summary/0.1.0/index.js';
 
 const BASE = __ENV.BASE_URL;
 const TARGET = parseInt(__ENV.TARGET_VUS || '10000', 10);
@@ -52,6 +53,10 @@ export default function () {
   sleep(1 + Math.random()); // think time between clicks
 }
 
+// Results go to stdout (the build log): a readable table, then raw JSON for the report
 export function handleSummary(data) {
-  return { '/workspace/summary.json': JSON.stringify(data, null, 2) };
+  return {
+    stdout: textSummary(data, { indent: ' ', enableColors: false }) +
+      '\n=====K6_SUMMARY_JSON=====\n' + JSON.stringify(data.metrics) + '\n',
+  };
 }
