@@ -97,7 +97,7 @@ jobs:
             sleep 2
           done
           docker run -d --name api --network trebol -p 8080:8080 \
-            -e SPRING_PROFILES_ACTIVE=mysql -e DB_URL=jdbc:mariadb://db:3306/trebol \
+            -e SPRING_PROFILES_ACTIVE=mysql -e "DB_URL=jdbc:mariadb://db:3306/trebol?allowPublicKeyRetrieval=true" \
             -e DB_USER=trebol -e DB_PASSWORD=ci-password -e DB_SEED_MODE=always \
             -e JWT_SECRET_KEY=ci-only-jwt-key-ci-only-jwt-key-ci-only-jwt-key-ci-only-jwt-key-0123 \
             trebol-api:ci
