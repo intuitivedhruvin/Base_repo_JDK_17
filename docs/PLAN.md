@@ -98,19 +98,25 @@ These decisions were made after the plan was written. Where they conflict with s
 | Image builds | Local Docker | GitHub Actions and Cloud Build | Local Docker needs WSL2 (admin ticket raised) |
 | Code quality | SonarCloud | Maven tests + Trivy; Sonar is optional | A Sonar token isn't available on the fork |
 
-### Status
+### Status (2026-12-08)
 | Day | Item | Status |
 |---|---|---|
-| 1 | Analysis, Dockerfile, compose, MySQL profile, probes | Done. 363 tests pass in CI; the local compose run waits on WSL2 |
-| 2 | Terraform bootstrap + app | Written and validated; apply waits on GCP access |
-| 3 | CI workflow (test, image, Trivy, container smoke test) | Running on GitHub |
-| 3 | Deploy workflow (no-traffic revision, smoke test, traffic shift, rollback) | Written; switches on when the `GCP_*` repo variables are set |
-| 4–5 | Monitoring, k6, docs | Not started |
+| 1 | Analysis, Dockerfile, compose, MySQL profile, probes | Done. Verified in CI and on Cloud Run |
+| 2 | Terraform bootstrap + app | Applied: 28 + 17 resources, nothing else in the shared project touched |
+| 3 | CI (tests, image, Trivy, smoke tests on H2 and MySQL) | Green; `main` is protected and requires both CI jobs |
+| 3 | CD (no-traffic revision, smoke test, traffic shift, rollback) | First run green from the merge of PR #1 |
+| 4 | Monitoring (uptime check, 4 alerts, dashboard) | Applied |
+| 4 | Load test (k6 on Cloud Build) | See `docs/LOADTEST.md` |
+| 5 | Docs | `docs/RUNBOOK.md`, `docs/LOADTEST.md`, `docs/LEARNING.md` |
 
-### Blockers
-- Editor access on `itp-agentspace` (request sent to Vincent Yin, CC Jayesh Purohit)
-- Teammate with Owner runs the bootstrap stack
-- WSL2 on the laptop (IT ticket) for local Docker
+Live URL: https://trebol-api-slkqbs7b3a-el.a.run.app
+
+### Access (resolved)
+- Vincent Yin granted Owner on `itp-agentspace`, so both Terraform stacks were applied by the developer.
+- The project is shared: other teams' resources (including a separate `trebol-poc-*` POC) are left untouched. Every name here is distinct, and all IAM grants are additive.
+
+### Still open
+- WSL2 on the laptop (IT ticket) for local Docker. Not blocking: images build in GitHub Actions and Cloud Build.
 
 ### Local Windows note
 The username contains parentheses, which breaks Maven's forked test JVM. Run tests locally with `mvn verify "-DforkCount=0" "-Djacoco.skip=true"`. CI isn't affected.
