@@ -1,0 +1,23 @@
+# Runs the k6 test on a 32-vCPU Cloud Build worker (no VM to manage).
+#   gcloud builds submit loadtest --config loadtest/cloudbuild-k6.yaml --region=asia-south1 \
+#     --substitutions=_BASE_URL=https://<cloud-run-url>,_TARGET_VUS=10000,_HOLD=10m
+steps:
+  - name: grafana/k6:0.57.0
+    entrypoint: sh
+    args:
+      - -c
+      - |
+        ulimit -n 1048576 || true
+        k6 run --quiet -e BASE_URL=${_BASE_URL} -e TARGET_VUS=${_TARGET_VUS} -e HOLD=${_HOLD} trebol.js \
+          || echo "k6 thresholds failed" > /workspace/THRESHOLDS_FAILED
+  - name: gcr.io/cloud-builders/gsutil
+    args: ["cp", "/workspace/summary.json", "gs://${_RESULTS_BUCKET}/loadtest/${BUILD_ID}/summary.json"]
+substitutions:
+  _BASE_URL: ""
+  _TARGET_VUS: "10000"
+  _HOLD: "10m"
+  _RESULTS_BUCKET: itp-agentspace-trebol-tfstate
+options:
+  machineType: E2_HIGHCPU_32
+  logging: CLOUD_LOGGING_ONLY
+timeout: 3600s
