@@ -113,6 +113,14 @@ Cloud Monitoring watches it → email alert if something breaks
 | CI job didn't start | "unable to find version 0.28.0" | The Trivy action's tags start with `v` | Changed it to `v0.36.0` | Check the real tag list (`gh api .../tags`) instead of guessing |
 | Docker build failed | "Unable to access jarfile target/*.jar" | `pom.xml` says `<packaging>war</packaging>`, so there was no jar | Use `*.war` and `WarLauncher` | Check your assumptions against the config files. CI caught a Day 1 bug nobody could see locally |
 | Security scan blocked the image | 10 CRITICAL CVEs | Old Tomcat, Spring Security and Spring MVC from Spring Boot 3.2.9 | Patch upgrades fixed 8; 2 need a major upgrade, so they're documented in `.trivyignore` | Fix what's safe now, record the rest honestly, and never just switch the scanner off |
+| gcloud acted on the wrong project | Resources from someone else's project were listed | `gcloud config` still pointed at `itp-ai-garage-space` | `gcloud config set project itp-agentspace`; name `--project` explicitly in checks | Always confirm *which* project before changing anything |
+| Shared project | Another `trebol-poc-*` POC already existed | Several teams share `itp-agentspace` | Checked every name before applying; Terraform plan showed **0 to destroy** | In shared projects: unique names, additive IAM only, read the plan |
+| Register/login failed only in the cloud | Logs showed `jdbc:h2:mem` instead of MySQL | The module `.gitignore` excluded `application-mysql.properties`, so it never reached the image | Added a `!` exception in `.gitignore` | "Works in CI, fails in prod" means CI didn't test the prod setup |
+| Then a 500 on register | `LazyInitializationException ... no Session` | Our profile turned `open-in-view` off, but the app depends on it | Kept Spring's default | Don't "improve" settings an app depends on without tests that cover it |
+| CI didn't catch either bug | CI only tested H2 | — | Added a CI smoke test against a real MySQL container | Make CI match production as closely as possible |
+| `gcloud run deploy` rejected `--quiet` | "unrecognized arguments" | After `--container`, flags apply to that container | Service flags go before `--container` (fixed in deploy.yml too) | Try commands by hand before trusting them in a pipeline |
+| k6 couldn't save results | "permission denied" on `/workspace` | The k6 image runs as a non-root user | Print results to the log instead | Containers often run as non-root, so check file permissions |
+| PR said "cannot be cleanly created" | Merge conflict on 432 files | Rewriting commit messages also changed an early commit's ID | `git rebase --onto` the original commit (content was identical) | Rewriting history changes commit IDs; be careful with shared commits |
 
 ## Languages used (no Java coding needed)
 
