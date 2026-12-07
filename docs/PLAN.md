@@ -106,7 +106,7 @@ These decisions were made after the plan was written. Where they conflict with s
 | 3 | CI (tests, image, Trivy, smoke tests on H2 and MySQL) | Green; `main` is protected and requires both CI jobs |
 | 3 | CD (no-traffic revision, smoke test, traffic shift, rollback) | First run green from the merge of PR #1 |
 | 4 | Monitoring (uptime check, 4 alerts, dashboard) | Applied |
-| 4 | Load test (k6 on Cloud Build) | See `docs/LOADTEST.md` |
+| 4 | Load test (k6 on Cloud Build) | **Passed at 10,000 users**: 0.00% errors, P95 9.6 ms (after adding a read cache; see `docs/LOADTEST.md`) |
 | 5 | Docs | `docs/RUNBOOK.md`, `docs/LOADTEST.md`, `docs/LEARNING.md` |
 
 Live URL: https://trebol-api-slkqbs7b3a-el.a.run.app
