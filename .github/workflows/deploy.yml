@@ -75,9 +75,9 @@ jobs:
         id: deploy
         run: |
           TAG="sha-${GITHUB_SHA::7}"
-          gcloud run deploy "$SERVICE" --region "$REGION" \
-            --container app --image "$IMAGE:$GITHUB_SHA" \
-            --no-traffic --tag "$TAG" --quiet
+          # Service-level flags must come before --container; everything after it applies to that container
+          gcloud run deploy "$SERVICE" --region "$REGION" --no-traffic --tag "$TAG" --quiet \
+            --container app --image "$IMAGE:$GITHUB_SHA"
           URL=$(gcloud run services describe "$SERVICE" --region "$REGION" \
             --format=json | jq -r --arg t "$TAG" '.status.traffic[] | select(.tag==$t) | .url')
           echo "url=$URL" >> "$GITHUB_OUTPUT"
